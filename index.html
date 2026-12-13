@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第13课 数据有关联 · 图书失踪案</title>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d3a35;--bg2:#27504a;--chalk:#f2f0e6;--dim:#b4c7bf;--y:#ffd75e;--b:#8fd3ff;--ok:#9be39b;--bad:#ff9a9a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--chalk);font:17px/1.7 "Noto Sans SC",system-ui,sans-serif;min-height:100vh}
+h1,h2,.hand{font-family:"Ma Shan Zheng","Kaiti SC",KaiTi,serif;font-weight:400}
+.wrap{max-width:880px;margin:0 auto;padding:16px 16px 60px}
+header{text-align:center}
+h1{font-size:clamp(32px,7vw,50px);margin:0;color:var(--y);letter-spacing:.06em}
+.sub{color:var(--dim);margin:0 0 8px;font-size:15px}
+nav{display:flex;gap:6px;margin:6px 0 10px;overflow-x:auto}
+nav button{flex:1 0 auto;padding:7px 10px;border:1.5px dashed var(--dim);background:none;color:var(--dim);border-radius:10px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+nav button.on{border-style:solid;border-color:var(--y);color:var(--y);background:#ffd75e18}
+nav button.ok::after{content:" ✓";color:var(--ok)}
+nav button:disabled{opacity:.35;cursor:not-allowed}
+.case{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:6px 0 8px;border-bottom:2px dashed #ffffff40;margin-bottom:14px}
+.case b{font-family:"Ma Shan Zheng",serif;font-weight:400;color:var(--y);font-size:19px}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.sl{border:1.5px dashed #ffffff55;border-radius:8px;padding:0 9px;font-size:14px;color:#ffffff77}
+.sl.on{border:1.5px solid var(--ok);color:var(--ok);background:#9be39b18}
+.step{display:none;animation:in .3s}.step.on{display:block}
+@keyframes in{from{opacity:0}to{opacity:1}}
+h2{font-size:29px;margin:0 0 2px}
+.story{background:#ffd75e14;border-left:4px solid var(--y);padding:8px 14px;border-radius:0 10px 10px 0;margin:6px 0 14px}
+.card{background:var(--bg2);border:2px solid #ffffff30;border-radius:14px;padding:14px 16px;margin:12px 0}
+button{font-family:inherit}
+.btn{background:var(--y);color:#2a2a10;border:0;border-radius:999px;padding:9px 22px;font-size:16px;font-weight:700;cursor:pointer}
+.btn:disabled{background:#ffffff30;color:#ffffff66;cursor:not-allowed}
+.msg{min-height:28px;margin:8px 0;font-weight:700}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.tip{color:var(--b)}
+.key{border-left:4px solid var(--b);padding:6px 12px;background:#8fd3ff14;border-radius:0 10px 10px 0;margin:12px 0}
+.seg{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.seg button{border:2px solid var(--dim);background:none;color:var(--chalk);border-radius:999px;padding:3px 14px;font-size:15px;cursor:pointer}
+.seg button.on{border-color:var(--y);color:var(--y);background:#ffd75e18}
+.qrow{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;background:#0003;color:var(--chalk);border:2px solid var(--dim);border-radius:10px;padding:6px 12px}
+.shelf{display:flex;align-items:flex-end;gap:8px;border-bottom:8px solid #b98a55;padding:0 8px;overflow-x:auto;min-height:190px}
+.sp{width:46px;height:150px;flex:none;border:3px solid var(--chalk);border-radius:5px 5px 0 0;background:#fff1;color:var(--chalk);writing-mode:vertical-rl;font-size:14px;font-weight:700;cursor:pointer;padding:6px 2px}
+.sp.seen{border-color:var(--b);color:var(--b)}
+.sp.gap{border:3px dashed var(--y);color:var(--y);background:none}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1.5px solid #ffffff40;padding:5px 7px;text-align:center}
+th{background:#ffffff18;color:var(--y)}
+caption{caption-side:top;text-align:left;font-family:"Ma Shan Zheng",serif;font-size:21px;color:var(--b);padding-bottom:3px}
+tr.pick{cursor:pointer}tr.pick:hover td{background:#ffffff12}
+tr.hit td{background:#ffd75e33;outline:2px solid var(--y);outline-offset:-2px}
+td.id{color:var(--y);font-weight:700}
+.two{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.ev{display:grid;gap:8px}
+.e{border:2px dashed var(--dim);border-radius:12px;background:none;color:var(--chalk);text-align:left;padding:8px 14px;font-size:16px;cursor:pointer}
+.e.on{border:2px solid var(--b);background:#8fd3ff18}
+.hub{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.doc{border:2px dashed var(--dim);border-radius:12px;background:none;color:var(--chalk);padding:8px 12px;text-align:left;cursor:pointer;font-size:16px}
+.doc small{display:block;color:var(--dim)}
+.doc.on{border:2px solid var(--ok);background:#9be39b18}
+.idc{text-align:center;border:3px solid var(--y);border-radius:12px;padding:6px;margin-bottom:10px;color:var(--y);font-weight:700}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.mt button{border:2px solid var(--dim);background:none;color:var(--chalk);border-radius:10px;padding:8px;font-size:15px;cursor:pointer;text-align:left}
+.mt button.sel{border-color:var(--y);color:var(--y)}.mt button.done{border-color:var(--ok);color:var(--ok);cursor:default}
+select{font:inherit;font-size:17px;background:var(--bg);color:var(--chalk);border:0;border-bottom:3px solid var(--y);padding:2px 4px;max-width:100%}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><div class="wrap">
+<header><h1>第13课 数据有关联</h1><p class="sub">图书馆里的一桩“失踪案”，请你当数据小侦探</p></header>
+<nav id="nav"></nav>
+<div class="case"><b>📁 案卷</b><div class="slots" id="slots"></div></div>
+
+<section class="step on" id="s0">
+<h2>现场勘查：空位上的编码</h2>
+<div class="story">周五放学前，图书馆李老师发现书架上少了一本书，只留下空位标签 <b>G891.2/0356</b>。这本书借出已久，一直没还。请你查出它是哪本书。</div>
+<p class="tip">① 先点一点书脊，学会读编码（至少看 3 本）。</p>
+<div class="card"><div class="shelf" id="shelf"></div><div class="msg" id="dec">点一本书，看看编码的含义。</div></div>
+<div class="card" id="qb1" hidden><p style="margin:0 0 6px"><b>② 编码已学会！</b> 用“书目表”查书名：输入编号，或点书架上的空位标签自动填入。</p><div id="q1"></div><div class="msg" id="r1"></div></div>
+</section>
+
+<section class="step" id="s1">
+<h2>调取借阅记录：谁借走了它？</h2>
+<div class="story">案卷里有了编号和书名。李老师打开了“借阅记录表”，里面记录了每次借书的情况。</div>
+<div class="card"><table id="t2"><caption>借阅记录表</caption><tr><th>图书编号</th><th>借阅学号</th><th>借出日期</th><th>状态</th></tr></table></div>
+<p class="tip">试试用<b>书名</b>查，再试试用<b>编号</b>查，哪一种能查到？</p>
+<div class="card"><div id="q2"></div><div class="msg" id="r2"></div></div>
+</section>
+
+<section class="step" id="s2">
+<h2>学号背后：这个人是谁？</h2>
+<div class="story">记录里只有学号，没有名字。小助手悄悄说：“我听说借书的人叫<b>王林</b>。” 去“学生信息表”里核实吧。</div>
+<div class="card"><table id="t3"><caption>学生信息表</caption><tr><th>学号</th><th>姓名</th><th>性别</th><th>班级</th></tr></table></div>
+<p class="tip">先按<b>姓名</b>查“王林”，再按<b>学号</b>查案卷里的学号。比一比结果。</p>
+<div class="card"><div id="q3"></div><div class="msg" id="r3"></div></div>
+</section>
+
+<section class="step" id="s3">
+<h2>约见：到哪里找王林？</h2>
+<div class="story">要提醒王林还书，得知道他什么时候、在哪里。学校的“社团安排表”和“社团地点表”也许有答案。注意：围棋社里不止一个人。</div>
+<div class="card"><b>第一步</b>　在社团安排表里，点出<u>案卷里那位王林</u>的一行：<table id="t4a" style="margin-top:8px"><tr><th>学号</th><th>座位号</th><th>社团名称</th><th>上课时间</th></tr></table></div>
+<div class="card" id="c4b" hidden><b>第二步</b>　两张表靠<u>社团名称</u>连在一起。点出他所在社团的上课地点：<table id="t4b" style="margin-top:8px"><tr><th>社团名称</th><th>上课地点</th></tr></table></div>
+<div class="msg" id="r4"></div>
+</section>
+
+<section class="step" id="s4">
+<h2>意外：王林请假了，网络上有线索</h2>
+<div class="story">王林今天请假。这时图书馆的学习平台收到留言：“书我放在围棋社活动室了。——<b>围棋小棋手</b>”。这个账号真的是王林吗？请从下面的数据痕迹里<b>选出能证明的证据</b>（至少选 3 条）。</div>
+<div class="ev" id="ev"></div>
+<div style="margin-top:12px"><button class="btn" id="sub5">提交证据</button></div>
+<div class="msg" id="r5"></div>
+</section>
+
+<section class="step" id="s5">
+<h2>编码家族：谁在牵线？</h2>
+<div class="story">这个案子里，不同的编码一直在牵线。想想：它们各自管多大的范围？</div>
+<div class="card"><p style="margin:0 0 8px"><b>① 点亮证件：</b>同一个公民身份号码，能把王林在不同系统里的数据关联起来。</p>
+<div class="idc">公民身份号码（全国唯一）</div><div class="hub" id="docs"></div>
+<p style="margin:8px 0 0;color:var(--dim);font-size:14px">长大后还会有毕业证、社保卡、驾驶证……都靠它关联，描绘出完整的形象。</p></div>
+<div class="card"><p style="margin:0 0 8px"><b>② 连一连：</b>先点左边的编码，再点右边它标识的对象。</p><div class="mt" id="mt"></div></div>
+<div class="msg" id="r6"></div>
+</section>
+
+<section class="step" id="s6">
+<h2>结案报告</h2>
+<div class="card"><p style="font-size:18px;margin:0">先根据书的 <select id="f1"><option value="">选一个</option><option>书名的字数</option><option>编号</option><option>书的厚度</option></select> 找到借阅记录，得到借书人的 <select id="f2"><option value="">选一个</option><option>学号</option><option>身高</option><option>座位</option></select> ，再关联学生信息表找到王林所在的 <select id="f3"><option value="">选一个</option><option>班级</option><option>书架</option><option>天气</option></select> 和社团。</p></div>
+<div class="card"><p class="hand" style="font-size:25px;margin:0 0 6px">板书：网络世界，我根据 <select id="f4"><option value="">选一个</option><option>数据痕迹</option><option>我的猜想</option></select> ，找到 <select id="f5"><option value="">选一个</option><option>现实中的这个人</option><option>一首唐诗</option></select> 。</p></div>
+<div class="msg" id="r7"></div>
+<div class="key" id="k7" hidden><b>你学会了：</b>编码（编号、学号、公民身份号码、数字身份）能让不同数据关联起来；在网络世界里，数据痕迹也能关联到现实中的人，所以我们要保护好自己的数据。</div>
+<div class="card" style="margin-top:14px">
+<p style="margin:0 0 8px"><b>📝 侦探小结</b>　把破案过程保存下来，交给老师。</p>
+<label style="display:block;margin-bottom:8px">姓名／小组 <input id="who" maxlength="20" placeholder="如 四3班张三" style="width:14em;flex:none"></label>
+<textarea id="gain" rows="3" placeholder="这节课我学会了……（选填）" style="width:100%;background:#0003;color:var(--chalk);border:2px solid var(--dim);border-radius:10px;padding:8px;font:inherit"></textarea>
+<div style="margin-top:10px"><button class="btn" id="saveTxt">💾 保存为 TXT</button> <span id="saveMsg" class="msg" style="display:inline-block;margin:0 0 0 8px"></span></div>
+</div>
+</section>
+
+<div style="text-align:center;margin-top:18px"><button class="btn" id="next" disabled>先完成本环节</button></div>
+</div>
+<script>
+const Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)];
+const names=['现场勘查','借阅记录','学号查人','约见','网络痕迹','编码家族','结案'];
+const sl={code:'编号',title:'书本名',sid:'学号',name:'姓名',cls:'班级',meet:'约见',acct:'网络账号'};
+let cur=0,done=names.map(_=>0);
+Q('#slots').innerHTML=Object.keys(sl).map(k=>`<span class="sl" id="sl_${k}">${sl[k]}：?</span>`).join('');
+const setS=(k,v)=>{const e=Q('#sl_'+k);e.className='sl on';e.textContent=sl[k]+'：'+v};
+function nav(){Q('#nav').innerHTML=names.map((n,i)=>`<button data-i="${i}" class="${i==cur?'on':''} ${done[i]?'ok':''}" ${i&&!done[i-1]?'disabled':''}>${i+1} ${n}</button>`).join('');
+QA('#nav button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+const n=Q('#next');n.disabled=!done[cur];n.textContent=done[cur]?(cur==6?'再玩一次':'下一环节'):'先完成本环节'}
+function go(i){cur=i;QA('.step').forEach((s,j)=>s.classList.toggle('on',j==i));nav();window.scrollTo({top:0,behavior:'smooth'})}
+const fin=i=>{done[i]=1;nav()};
+Q('#next').onclick=()=>cur==6?location.reload():go(cur+1);
+const say=(id,t,c)=>{const e=Q(id);e.className='msg '+(c||'');e.innerHTML=t};
+function query(id,modes,run){const el=Q('#'+id);let m=modes[0].k;
+el.innerHTML=`<div class="seg">${modes.map((x,i)=>`<button data-k="${x.k}" class="${i?'':'on'}">${x.l}</button>`).join('')}</div><div class="qrow"><input autocomplete="off" placeholder="${modes[0].p}"><button class="btn">查询</button></div>`;
+const inp=el.querySelector('input'),go=()=>run(m,inp.value.trim().replace(/／/g,'/').replace(/\s/g,''));
+el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{el.querySelectorAll('.seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');m=b.dataset.k;inp.placeholder=modes.find(x=>x.k==m).p;inp.value=''});
+el.querySelector('.btn').onclick=go;inp.onkeydown=e=>e.key=='Enter'&&go();return v=>{inp.value=v}}
+const hl=(t,f)=>QA(t+' tr').forEach((r,i)=>i&&r.classList.toggle('hit',f(r)));
+const rows=(a,pick)=>a.map(r=>`<tr ${pick?'class="pick"':''} data-k="${r[0]}" data-c="${r[2]}">`+r.map((c,i)=>`<td${i?'':' class="id"'}>${c}</td>`).join('')+'</tr>').join('');
+
+/* 1 勘查 */
+const B=[['G891.2/0356','围棋入门'],['G891.2/0365','围棋口诀'],['G891.1/0356','象棋小课堂'],['I222.7/2041','小学生古诗100首'],['Q111.2/3420','奇妙的细胞'],['R179/4061','身体小秘密'],['O1/5072','数学奇遇记'],['K209/7733','中国历史故事']];
+const L={G:'文化、科学、教育、体育',I:'文学',K:'历史、地理',O:'数理科学',Q:'生物科学',R:'医药、卫生'};
+const order=[1,3,4,'gap',2,5,6,7];let seen=new Set,fill1;
+Q('#shelf').innerHTML=order.map(i=>i=='gap'?`<button class="sp gap" data-g="1">空位 G891.2/0356</button>`:`<button class="sp" data-i="${i}">${B[i][0]}</button>`).join('');
+QA('.sp').forEach(b=>b.onclick=()=>{if(b.dataset.g){if(fill1)fill1('G891.2/0356');return say('#dec','这是空位标签。读懂编码后，去下面的书目表查它。','tip')}
+const c=B[+b.dataset.i][0];b.classList.add('seen');seen.add(c);
+say('#dec',`<b>${c}</b>：字母 <b>${c[0]}</b> 表示“${L[c[0]]}”类；字母后面的数字表示具体主题；斜线后面是同类书中的顺序号。（已看 ${seen.size} 本）`);
+if(seen.size>=3&&Q('#qb1').hidden){Q('#qb1').hidden=false}});
+fill1=query('q1',[{k:'c',l:'按编号查书名',p:'输入图书编号，如 G891.2/0356'}],(m,v)=>{
+const f=B.find(b=>b[0].toLowerCase()==v.toLowerCase());
+if(!v)return say('#r1','先输入编号。','bad');
+if(!f)return say('#r1','书目表里没有这个编号，检查有没有输错。','bad');
+if(f[0]=='G891.2/0356'){setS('code',f[0]);setS('title','《'+f[1]+'》');say('#r1','查到了！空位上原来是《围棋入门》。编号和书名，通过编码关联起来了。','ok');fin(0)}
+else say('#r1',`查到的是《${f[1]}》，它还在书架上。空位标签是 G891.2/0356，一个字符都不能错。`,'bad')});
+
+/* 2 借阅记录 */
+const R=[['G891.2/0356','20220234','9月20日','未还'],['G891.2/0365','20220201','10月08日','已还'],['I222.7/2041','20220203','10月01日','已还'],['Q111.2/3420','20220105','10月10日','未还'],['O1/5072','20220202','9月28日','已还'],['G891.1/0356','20220412','10月09日','未还']];
+Q('#t2').insertAdjacentHTML('beforeend',rows(R));
+query('q2',[{k:'t',l:'按书名查',p:'输入书名，如 围棋入门'},{k:'c',l:'按编号查',p:'输入图书编号'}],(m,v)=>{
+if(!v)return say('#r2','先输入内容。','bad');
+if(m=='t')return say('#r2','借阅记录表里没有“书名”这一列，查不到！换成“按编号查”试试，编号是书和记录之间的桥。','bad');
+const r=R.find(x=>x[0].toLowerCase()==v.toLowerCase());hl('#t2',x=>r&&x.dataset.k==r[0]);
+if(!r)return say('#r2','没有这个编号的借阅记录。','bad');
+if(r[0]!='G891.2/0356')return say('#r2',`这条记录是别的书（${r[3]}），案卷里的编号是 G891.2/0356。`,'bad');
+setS('sid',r[1]);say('#r2',`找到了：借阅学号 <b>${r[1]}</b>，${r[2]}借出，状态：${r[3]}。`,'ok');fin(1)});
+
+/* 3 学号查人 */
+const S=[['20220201','李华','男','2班'],['20220202','王明','男','2班'],['20220203','朱红','女','2班'],['20220234','王林','男','2班'],['20220412','王林','男','4班'],['20220105','周宇','男','4班']];
+Q('#t3').insertAdjacentHTML('beforeend',rows(S));
+let byName=0;
+query('q3',[{k:'n',l:'按姓名查',p:'输入姓名，如 王林'},{k:'i',l:'按学号查',p:'输入学号'}],(m,v)=>{
+if(!v)return say('#r3','先输入内容。','bad');
+if(m=='n'){const f=S.filter(s=>s[1]==v);hl('#t3',r=>f.some(s=>s[0]==r.dataset.k));
+if(f.length>1){byName=1;return say('#r3',`查到 ${f.length} 个“${v}”！他们是同一个人吗？光靠姓名分不清，再试试按学号查。`,'bad')}
+return say('#r3',f.length?`只有 1 位：${f[0][3]}${f[0][1]}。但同名的同学可能不止一个，要靠学号确认。`:'没有这个姓名。','tip')}
+const f=S.find(s=>s[0]==v);hl('#t3',r=>f&&r.dataset.k==v);
+if(!f)return say('#r3','没有这个学号。','bad');
+if(f[0]!='20220234')return say('#r3',`这是${f[3]}的${f[1]}，不是案卷里的学号。`,'bad');
+if(!byName)return say('#r3','查到了！不过你还没试过按姓名查“王林”，试试看会发生什么。','tip');
+setS('name',f[1]);setS('cls',f[3]);say('#r3',`学号 ${f[0]} 只对应<b>一个人</b>：${f[3]}${f[1]}。学号是唯一标识，才能把不同表里的数据准确关联。`,'ok');fin(2)});
+
+/* 4 约见 */
+const C=[['20220105',1,'科技社','每周四'],['20220203',29,'科技社','每周四'],['20220201',34,'绘画社','每周五'],['20220234',1,'围棋社','每周五'],['20220412',2,'围棋社','每周五']];
+const P=[['科技社','综合楼2楼'],['绘画社','综合楼3楼'],['围棋社','教学楼5楼']];
+Q('#t4a').insertAdjacentHTML('beforeend',rows(C,1));
+Q('#t4b').insertAdjacentHTML('beforeend',P.map(r=>`<tr class="pick" data-k="${r[0]}"><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''));
+QA('#t4a tr.pick').forEach(r=>r.onclick=()=>{
+if(r.dataset.k=='20220234'){hl('#t4a',x=>x==r);Q('#c4b').hidden=false;say('#r4','找到了：学号 20220234 → 围棋社，每周五，座位 1。','ok')}
+else if(r.dataset.k=='20220412')say('#r4','这也是围棋社，但学号是 20220412，是4班的另一位王林。只有学号能区分他们。','bad')
+else say('#r4','这一行的学号不是案卷里的学号。','bad')});
+QA('#t4b tr.pick').forEach(r=>r.onclick=()=>{if(r.dataset.k=='围棋社'){hl('#t4b',x=>x==r);setS('meet','每周五·教学楼5楼');say('#r4','王林每周五在教学楼5楼上围棋课。从学号出发，连起了三张表。','ok');fin(3)}else say('#r4','他参加的是围棋社，回到上一步确认。','bad')});
+
+/* 5 痕迹 */
+const E=[['账号资料：“围棋小棋手”已实名绑定学号 20220234','k'],['评论：“周五的围棋课太好玩了！”','s'],['浏览记录：查看过《围棋入门》图书页，停留 6 分钟','s'],['访客记录：多次访问“围棋社”空间','s'],['好友互动：与“小明”互相点赞','n'],['登录时间：昨晚 8:30 登录','n']];
+Q('#ev').innerHTML=E.map((e,i)=>`<button class="e" data-i="${i}">${e[0]}</button>`).join('');
+QA('.e').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+Q('#sub5').onclick=()=>{const s=QA('.e.on').map(b=>E[+b.dataset.i]);
+if(s.length<3)return say('#r5','至少选 3 条证据。','bad');
+if(s.some(x=>x[1]=='n'))return say('#r5','有一条证据和“账号就是王林”没有直接关系（好友点赞、登录时间不能说明是谁），换掉它。','bad');
+if(!s.some(x=>x[1]=='k'))return say('#r5','证据还不够硬：缺一条能<b>直接关联到学号</b>的记录。','bad');
+setS('acct','围棋小棋手=王林');say('#r5','结案！账号绑定的学号能关联到王林，评论、浏览、访客痕迹也都指向围棋和那本书。数据痕迹通过数字身份，关联到了现实中的具体某个人。','ok');fin(4)};
+
+/* 6 编码家族 */
+const D=[['户口簿','住址信息'],['学籍档案','学校、班级'],['医保卡','医疗保险'],['预防接种本','疫苗记录']];
+Q('#docs').innerHTML=D.map((d,i)=>`<button class="doc">${d[0]}<small>点击，用身份号码关联</small></button>`).join('');
+let lit=0,pairs=0,selL=null,d6=[0,0];
+const chk6=()=>{if(d6[0]&&d6[1]){say('#r6','编号管一本书，学号管校内的一个人，身份号码管全国的一个人，数字身份管网络里的一个人。','ok');fin(5)}};
+QA('.doc').forEach((b,i)=>b.onclick=()=>{if(b.classList.contains('on'))return;b.classList.add('on');b.querySelector('small').textContent=D[i][1]+' ✓';if(++lit==4){d6[0]=1;chk6()}});
+const M=[['图书编号','一本书'],['学号','一名学生（校内）'],['公民身份号码','一位公民（多个系统）'],['数字身份（账号）','网络里的用户，可关联到现实中的人']];
+const rr=[2,0,3,1];
+Q('#mt').innerHTML=M.map((m,i)=>`<button data-l="${i}">${m[0]}</button><button data-r="${rr[i]}">${M[rr[i]][1]}</button>`).join('');
+QA('#mt button').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;
+if(b.dataset.l!==undefined){QA('[data-l]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selL=b.dataset.l;return}
+if(selL===null)return say('#r6','先点左边的编码。','bad');
+if(selL==b.dataset.r){b.classList.add('done');Q(`[data-l="${selL}"]`).classList.remove('sel');Q(`[data-l="${selL}"]`).classList.add('done');selL=null;if(++pairs==4){d6[1]=1;chk6()}else say('#r6','连对了！','ok')}else say('#r6','不太对，想想它管的范围。','bad')});
+
+/* 7 结案 */
+const chk7=()=>{const v=['f1','f2','f3','f4','f5'].map(i=>Q('#'+i).value);if(v.includes(''))return;
+if(v.join()=='编号,学号,班级,数据痕迹,现实中的这个人'){say('#r7','🎉 案件完美告破！你是合格的数据小侦探。','ok');Q('#k7').hidden=false;fin(6)}else say('#r7','有地方不对，回想一下每一步靠什么关联。','bad')};
+['f1','f2','f3','f4','f5'].forEach(i=>Q('#'+i).onchange=chk7);
+nav();
+
+/* 保存为 TXT：浏览器原生下载，不依赖任何平台接口 */
+function buildRecord(){
+ const L=['第13课 数据有关联｜图书失踪案 · 侦探记录','姓名／小组：'+(Q('#who').value.trim()||'（未填写）'),'','【我的案卷（破案线索）】'];
+ Object.keys(sl).forEach(k=>L.push(Q('#sl_'+k).textContent));
+ const f=['f1','f2','f3','f4','f5'].map(i=>Q('#'+i).value);
+ L.push('','【结案报告】');
+ if(f.every(Boolean)){
+  L.push('先根据书的'+f[0]+'找到借阅记录，得到借书人的'+f[1]+'，再关联学生信息表找到'+f[2]+'和社团。');
+  L.push('网络世界，我根据'+f[3]+'，找到'+f[4]+'。');
+ }else L.push('（未完成）');
+ const evs=QA('.e.on').map(b=>b.textContent.trim());
+ L.push('','【我选的证据】',evs.length?evs.join('\n'):'（未记录）');
+ L.push('','【我的收获】',Q('#gain').value.trim()||'（未填写）');
+ return L.join('\r\n');
+}
+Q('#saveTxt').onclick=function(){
+ const t=buildRecord(),msg=Q('#saveMsg');
+ const who=Q('#who').value.trim().replace(/[\\/:*?"<>|]/g,'');
+ const fname=(who?who+'-':'')+'第13课图书失踪案-侦探记录.txt';
+ try{
+  const blob=new Blob(['\ufeff'+t],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=fname;document.body.appendChild(a);a.click();
+  setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a);URL.revokeObjectURL(url)},800);
+  msg.className='msg ok';msg.textContent='已保存：'+fname;
+ }catch(e){
+  msg.className='msg bad';msg.textContent='浏览器没能直接保存，请换个浏览器再试。';
+ }
+};
+</script></body></html>
