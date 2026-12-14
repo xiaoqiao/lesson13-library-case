@@ -156,7 +156,7 @@ function query(id,modes,run){const el=Q('#'+id);let m=modes[0].k;
 el.innerHTML=`<div class="seg">${modes.map((x,i)=>`<button data-k="${x.k}" class="${i?'':'on'}">${x.l}</button>`).join('')}</div><div class="qrow"><input autocomplete="off" placeholder="${modes[0].p}"><button class="btn">查询</button></div>`;
 const inp=el.querySelector('input'),go=()=>run(m,inp.value.trim().replace(/／/g,'/').replace(/\s/g,''));
 el.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{el.querySelectorAll('.seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');m=b.dataset.k;inp.placeholder=modes.find(x=>x.k==m).p;inp.value=''});
-el.querySelector('.btn').onclick=go;inp.onkeydown=e=>e.key=='Enter'&&go();return v=>{inp.value=v}}
+el.querySelector('.btn').onclick=go;inp.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing)go()};return v=>{inp.value=v}}
 const hl=(t,f)=>QA(t+' tr').forEach((r,i)=>i&&r.classList.toggle('hit',f(r)));
 const rows=(a,pick)=>a.map(r=>`<tr ${pick?'class="pick"':''} data-k="${r[0]}" data-c="${r[2]}">`+r.map((c,i)=>`<td${i?'':' class="id"'}>${c}</td>`).join('')+'</tr>').join('');
 
